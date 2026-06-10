@@ -56,7 +56,7 @@ movieForm.addEventListener("submit", (event) => {
 
   const movieCard = createMovieCard(title, genre) 
   movieList.appendChild(movieCard)
-  
+
   movieForm.reset()
   //    .reset() clears all inputs in the form at once — no need to blank them one by one
 
@@ -117,3 +117,53 @@ function createMovieCard(title, genre) {
   //    The function's job is to build and return. Appending is the caller's job.
     return li;
 }
+// event.target is the button that was clicked
+// event.target.closest("li") walks UP the tree and returns the first <li> it finds
+// This gives you the whole card, not just the button
+
+const card = event.target.closest("li")
+// Now you can do card.remove(), card.classList.toggle("watched"), etc.
+
+movieList.addEventListener("click", (event) => {
+  // 1. If the click was not on a BUTTON, return early
+  //    hint: event.target.tagName === "BUTTON"
+        if(event.target.tagName !== 'BUTTON') {
+            return;
+        }
+  // 2. Get the card the button lives in
+  //    hint: event.target.closest("li")
+       const card =  event.target.closest("li")
+  // 3. Was it the remove button?
+  //    - Check: event.target.classList.contains("remove-btn")
+  //    - If yes: remove the card from the DOM entirely
+  //      hint: card.remove()
+  //    - // TODO: call updateCount() here — Phase 6
+  //    - // TODO: call applyFilter(currentFilter) here — Phase 6
+        if(event.target.classList.contains('remove-btn')) {
+            card.remove()
+            //updateCount()
+            //applyFilter(currentFilter)
+        }
+  // 4. Was it the watch button?
+  //    - Check: event.target.classList.contains("watch-btn")
+  //    - If yes: toggle the "watched" class on the card
+  //      hint: card.classList.toggle("watched")
+  //    - Update the button's textContent based on the new state:
+  //      if the card now has .watched → set button text to "Unmark Watched"
+  //      if it no longer has .watched → set button text to "Mark Watched"
+  //      hint: card.classList.contains("watched") returns true or false
+  //    - // TODO: call applyFilter(currentFilter) here — Phase 6
+  if(event.target.classList.contains('watch-btn')) {
+    card.classList.toggle('watched')
+
+    if(event.target.classList.contains('watched')) {
+        event.target.textContent = 'Unmark Watched'
+    } else {
+        event.target.textContent = 'Mark Watched'
+
+    }
+
+    //applyFilter(currentFilter)
+  }
+
+})
