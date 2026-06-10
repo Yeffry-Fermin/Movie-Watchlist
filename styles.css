@@ -1,0 +1,61 @@
+/* Applied to the <li> when a movie is marked watched */
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+.watched {
+  opacity: 0.5;
+  text-decoration: line-through;
+}
+
+/* Applied to whichever filter button is currently active */
+.active-filter {
+  background-color: #1a1a2e;
+  color: white;
+}
+
+/* Applied to cards that don't match the current filter — hides them */
+.filtered-out {
+  display: none;
+}
+.container {
+  display: flex;
+  gap: 1rem;
+}
+#movie-form{
+   border: 3px solid red;
+}
+#filter-bar {
+  border: 3px solid green;
+}
+/* filter buttons */
+#filter-bar button {
+  padding:1rem;
+  /* border: none; */
+  border: none;
+  background-color: aquamarine;
+  margin-bottom: 10px;
+  border-radius: 10px;
+}
+#filter-bar button:hover {
+  background-color: blue;
+  transition: background-color ease-in 2s;
+}
+#add-btn {
+  padding: 15px;
+  border: none;
+  background-color: #1a1a2e;
+  color:white;
+  border-radius: 10px;
+  display: block;
+  margin-top: 5px;
+}
+#add-btn:hover {
+  background-color: #555;
+  cursor: pointer;
+}
+#movie-list{
+  padding: 3rem;
+  box-shadow: 0 4px 20px rgba(15, 23, 42, 0.15);
+}
