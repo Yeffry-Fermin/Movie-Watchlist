@@ -1,6 +1,6 @@
 const appTitle = document.getElementById("app-title")
 const movieCount = document.getElementById("movie-count")
-const movieFornm = document.getElementById('movie-form')
+const movieForm = document.getElementById('movie-form')
 const titleInput = document.getElementById('title-input')
 const genreInput = document.getElementById('genre-input')
 const movieList = document.getElementById('movie-list')
@@ -35,3 +35,26 @@ titleInput.value                  // → whatever you just typed
 // getAttribute("value") → returns null cuz html doesnt have a value atrribute
 // .value               → gives back whatever you just typed
 
+
+// PHASE 3
+movieForm.addEventListener("submit", (event) => {
+  // 1. Stop the browser from reloading the page
+  //    Without this line, the page refreshes on every submit and you lose everything
+  event.preventDefault()
+
+  // 2. Read the movie title from the input — use .value, not getAttribute
+  const title = titleInput.value
+
+  // 3. Read the genre the same way
+  const genre = genreInput.value
+
+  // 4. Log both values to the console
+  //    Type a title and genre, submit — confirm you see them in DevTools
+    console.log(title)
+    console.log(genre)
+  // 5. At the end, reset the form so the inputs are blank for the next entry
+  movieForm.reset()
+  //    .reset() clears all inputs in the form at once — no need to blank them one by one
+
+  // 6. Don't build cards yet — that's Phase 4
+})
