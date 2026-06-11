@@ -5,7 +5,8 @@ const titleInput = document.getElementById('title-input')
 const genreInput = document.getElementById('genre-input')
 const movieList = document.getElementById('movie-list')
 const clearWatchedBtn = document.getElementById('clear-watched-btn')
-const filterBtns = document.querySelectorAll('filter-btn')
+const filterBtns = document.querySelectorAll('.filter-btn')
+let currentFilter = "all"
 
 // Change the app title
 appTitle.textContent = "My Movie Watchlist"
@@ -35,33 +36,22 @@ titleInput.value                  // → whatever you just typed
 // getAttribute("value") → returns null cuz html doesnt have a value atrribute
 // .value               → gives back whatever you just typed
 
+function updateCount() {
+  // 1. Query all cards in the list
+  //    hint: movieList.querySelectorAll(".movie-card").length
+    const cardCount = movieList.querySelectorAll('.movie-card').length
+    console.log(cardCount)
+  // 2. Update movieCount.textContent
+  //    e.g. "3 movies" or "1 movie" — handle the singular if you want a bonus
+  if(cardCount >= 2) {
+        movieCount.textContent = `Movie Count: ${cardCount} Movies`
+  } else {
+        movieCount.textContent = `Movie Count: ${cardCount} Movies`
+  } 
+}
 
-// PHASE 3
-movieForm.addEventListener("submit", (event) => {
-  // 1. Stop the browser from reloading the page
-  //    Without this line, the page refreshes on every submit and you lose everything
-  event.preventDefault()
 
-  // 2. Read the movie title from the input — use .value, not getAttribute
-  const title = titleInput.value
 
-  // 3. Read the genre the same way
-  const genre = genreInput.value
-
-  // 4. Log both values to the console
-  //    Type a title and genre, submit — confirm you see them in DevTools
-    console.log(title)
-    console.log(genre)
-  // 5. At the end, reset the form so the inputs are blank for the next entry
-
-  const movieCard = createMovieCard(title, genre) 
-  movieList.appendChild(movieCard)
-
-  movieForm.reset()
-  //    .reset() clears all inputs in the form at once — no need to blank them one by one
-
-  // 6. Don't build cards yet — that's Phase 4
-})
 
 
 function createMovieCard(title, genre) {
@@ -121,29 +111,89 @@ function createMovieCard(title, genre) {
 // event.target.closest("li") walks UP the tree and returns the first <li> it finds
 // This gives you the whole card, not just the button
 
-const card = event.target.closest("li")
-// Now you can do card.remove(), card.classList.toggle("watched"), etc.
 
-movieList.addEventListener("click", (event) => {
-  // 1. If the click was not on a BUTTON, return early
-  //    hint: event.target.tagName === "BUTTON"
-        if(event.target.tagName !== 'BUTTON') {
-            return;
+// Why do we attach the listener to #movie-list instead of to each button?
+// Answer: We attach an event listener to the movie-list because 
+//the buttons may or may not be rendered so we use event delegation
+
+// What does event.target.closest("li") do?
+// Answer: This selects the li closest to you after we click
+// in this case it selects the card li
+
+
+function updateFilterButtons(activeFilter) {
+  // 1. Loop over filterBtns
+  // 2. On each button:
+  //    - first remove "active-filter" from every button
+  //    - then add it back only to the one whose id matches the active filter
+  //      hint: btn.id === "filter-" + activeFilter
+  filterBtns.forEach((btn) => {
+    btn.classList.remove('active-filter')
+    if(btn.id === "filter-" + activeFilter) {
+        btn.classList.add('active-filter')
+    }
+  })
+}
+
+function applyFilter(filter) {
+  // 1. Update the currentFilter variable so the rest of the app knows what's active
+    currentFilter = filter;
+  // 2. Update which button looks active
+  //    hint: call updateFilterButtons(filter)
+    updateFilterButtons(filter)
+  // 3. Get all cards in the list
+  //    hint: movieList.querySelectorAll(".movie-card")
+  const cards = movieList.querySelectorAll('.movie-card')
+  console.log(cards)
+  // 4. Loop over every card and decide: show it or hide it?
+  //    if filter === "all"       → show every card
+  //    if filter === "watched"   → show cards with .watched, hide the rest
+  //    if filter === "unwatched" → show cards without .watched, hide the rest
+  //    hint: card.classList.contains("watched") tells you the card's current state
+  //    hint: card.classList.add("filtered-out") hides it, .remove("filtered-out") shows it
+  cards.forEach(card => {
+    console.log(card)
+    if(filter === 'all') {
+        console.log('all cards should show')
+        card.classList.remove('filtered-out')
+    } else if(filter === 'watched') {
+        console.log('only show the ones with .watched class')
+        if(card.classList.contains('watched')) {
+            card.classList.remove('filtered-out')
+        } else {
+            card.classList.add('filtered-out')
         }
+    } else if(filter === 'unwatched') {
+        console.log('only show cards without .watched')
+        if(!card.classList.contains('watched')){
+            card.classList.remove('filtered-out')
+        } else {
+            card.classList.add('filtered-out')
+        }
+    }
+  });
+}
+
+movieList.addEventListener('click', (event) => {
+  //  1. If the click was not on a BUTTON, return early
+  //    hint: event.target.tagName === "BUTTON"
+  if(event.target.tagName != "BUTTON") {
+    return;
+  }
   // 2. Get the card the button lives in
   //    hint: event.target.closest("li")
-       const card =  event.target.closest("li")
+  const card = event.target.closest('li')
   // 3. Was it the remove button?
   //    - Check: event.target.classList.contains("remove-btn")
   //    - If yes: remove the card from the DOM entirely
   //      hint: card.remove()
   //    - // TODO: call updateCount() here — Phase 6
   //    - // TODO: call applyFilter(currentFilter) here — Phase 6
-        if(event.target.classList.contains('remove-btn')) {
-            card.remove()
-            //updateCount()
-            //applyFilter(currentFilter)
-        }
+  if(event.target.classList.contains('remove-btn')) {
+    card.remove()
+    updateCount()
+    applyFilter(currentFilter)
+  }
   // 4. Was it the watch button?
   //    - Check: event.target.classList.contains("watch-btn")
   //    - If yes: toggle the "watched" class on the card
@@ -155,15 +205,59 @@ movieList.addEventListener("click", (event) => {
   //    - // TODO: call applyFilter(currentFilter) here — Phase 6
   if(event.target.classList.contains('watch-btn')) {
     card.classList.toggle('watched')
-
     if(event.target.classList.contains('watched')) {
         event.target.textContent = 'Unmark Watched'
     } else {
         event.target.textContent = 'Mark Watched'
-
     }
-
-    //applyFilter(currentFilter)
+    applyFilter(currentFilter)
   }
+})
 
+// PHASE 3
+movieForm.addEventListener("submit", (event) => {
+  // 1. Stop the browser from reloading the page
+  //    Without this line, the page refreshes on every submit and you lose everything
+  event.preventDefault()
+
+  // 2. Read the movie title from the input — use .value, not getAttribute
+  const title = titleInput.value
+
+  // 3. Read the genre the same way
+  const genre = genreInput.value
+
+  // 4. Log both values to the console
+  //    Type a title and genre, submit — confirm you see them in DevTools
+    console.log(title)
+    console.log(genre)
+  // 5. At the end, reset the form so the inputs are blank for the next entry
+  // 6. Don't build cards yet — that's Phase 4
+
+  const movieCard = createMovieCard(title, genre) 
+  movieList.appendChild(movieCard)
+  updateCount()
+  movieForm.reset()
+})
+
+filterBtns.forEach((btn) => {
+    btn.addEventListener('click', (event) => {
+        const filter = event.target.id.replace('filter-', "")
+                console.log(filter)
+
+        applyFilter(filter)
+    })
+})
+
+clearWatchedBtn.addEventListener("click", () => {
+  // 1. Select all cards that currently have the "watched" class
+  //    hint: movieList.querySelectorAll(".watched")
+   const watchedList =  movieList.querySelectorAll('.watched')
+  // 2. Loop over them and call .remove() on each
+watchedList.forEach((item) => {
+    item.remove();
+})
+  // 3. Call updateCount()
+updateCount()
+  // 4. Call applyFilter(currentFilter)
+applyFilter(currentFilter)
 })

@@ -37,11 +37,9 @@
   background-color: aquamarine;
   margin-bottom: 10px;
   border-radius: 10px;
+  cursor: pointer;
 }
-#filter-bar button:hover {
-  background-color: blue;
-  transition: background-color ease-in 2s;
-}
+
 #add-btn {
   padding: 15px;
   border: none;
@@ -56,6 +54,8 @@
   cursor: pointer;
 }
 #movie-list{
+  width: 100%;
   padding: 3rem;
+  border: 1px solid yellow;
   box-shadow: 0 4px 20px rgba(15, 23, 42, 0.15);
 }
